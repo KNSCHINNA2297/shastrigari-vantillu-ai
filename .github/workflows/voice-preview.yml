@@ -1,0 +1,38 @@
+name: Telugu voice preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/voice-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'google-genai>=1,<2'
+      - name: Generate short voice samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from google import genai
+          from media import narrate
+          out=Path("output"); out.mkdir(exist_ok=True)
+          client=genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+          for voice,name in [("Charon","male"),("Kore","female")]:
+              narrate(client,"నమస్కారం! శాస్త్రిగారి వంటింటికి స్వాగతం.",voice,out/(name+".wav"))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telugu-voice-preview
+          path: output/
+          retention-days: 3
