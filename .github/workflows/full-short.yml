@@ -1,0 +1,43 @@
+name: Full cooking short
+on:
+  workflow_dispatch:
+    inputs:
+      approve_paid_images:
+        description: 'Authorize one recipe, one narration and six paid images'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: full-cooking-short
+  cancel-in-progress: false
+jobs:
+  render:
+    if: inputs.approve_paid_images == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m py_compile agent.py media.py render_short.py
+      - run: python agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENABLE_MEDIA: 'false'
+      - run: python render_short.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_PAID_IMAGES: 'true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooking-short
+          path: |
+            output/short.mp4
+            output/recipe.json
+          if-no-files-found: error
+          retention-days: 3
