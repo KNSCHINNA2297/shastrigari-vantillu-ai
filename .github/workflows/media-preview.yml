@@ -1,0 +1,28 @@
+name: Media preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/media-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'google-genai>=1,<2'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python media.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: media-preview
+          path: output/
+          retention-days: 3
