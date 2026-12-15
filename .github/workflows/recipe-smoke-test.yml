@@ -20,3 +20,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ENABLE_MEDIA: 'false'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recipe-test
+          path: output/recipe.json
+          retention-days: 3
