@@ -10,7 +10,18 @@ def main():
     out = pathlib.Path("output"); out.mkdir(exist_ok=True)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     prompt = f"""Create an original Andhra vegetarian recipe short for {today}. No eggs, meat or fish. Return JSON with title, description, narration (natural Telugu, about 90 words), and scenes (exactly 6 English photorealistic vertical food image prompts, consistent ingredients and utensils). Include quantities and safe cooking instructions. No health claims."""
-    result = client.models.generate_content(model=os.environ.get("TEXT_MODEL","gemini-3.5-flash-lite"), contents=prompt, config=types.GenerateContentConfig(response_mime_type="application/json"))
+    import time
+    from google.genai import errors
+    for attempt in range(4):
+        try:
+            result = client.models.generate_content(model=os.environ.get("TEXT_MODEL","gemini-3.5-flash-lite"), contents=prompt, config=types.GenerateContentConfig(response_mime_type="application/json"))
+            break
+        except errors.APIError as exc:
+            if exc.code not in (500, 502, 503, 504) or attempt == 3:
+                raise
+            delay = 15 * 2**attempt
+            print(f"Temporary AI service error; retrying in {delay}s")
+            time.sleep(delay)
     recipe = json.loads(result.text)
     assert len(recipe["scenes"]) == 6
     (out/"recipe.json").write_text(json.dumps(recipe,ensure_ascii=False),encoding="utf-8")
