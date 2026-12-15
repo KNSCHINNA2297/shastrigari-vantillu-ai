@@ -1,0 +1,26 @@
+name: Cooking agent private draft
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_TTS_CREDENTIALS: ${{ secrets.GOOGLE_TTS_CREDENTIALS }}
+          IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
+          ENABLE_MEDIA: ${{ vars.ENABLE_MEDIA }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooking-draft
+          path: output/
