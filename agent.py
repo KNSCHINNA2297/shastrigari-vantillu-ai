@@ -10,7 +10,7 @@ def main():
     out = pathlib.Path("output"); out.mkdir(exist_ok=True)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     prompt = f"""Create an original Andhra vegetarian recipe short for {today}. No eggs, meat or fish. Return JSON with title, description, narration (natural Telugu, about 90 words), and scenes (exactly 6 English photorealistic vertical food image prompts, consistent ingredients and utensils). Include quantities and safe cooking instructions. No health claims."""
-    result = client.models.generate_content(model=os.environ.get("TEXT_MODEL","gemini-2.5-flash"), contents=prompt, config=types.GenerateContentConfig(response_mime_type="application/json"))
+    result = client.models.generate_content(model=os.environ.get("TEXT_MODEL","gemini-3.5-flash-lite"), contents=prompt, config=types.GenerateContentConfig(response_mime_type="application/json"))
     recipe = json.loads(result.text)
     assert len(recipe["scenes"]) == 6
     (out/"recipe.json").write_text(json.dumps(recipe,ensure_ascii=False),encoding="utf-8")
