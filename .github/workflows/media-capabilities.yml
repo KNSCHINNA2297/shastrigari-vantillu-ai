@@ -1,0 +1,30 @@
+name: Media capability discovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/media-capabilities.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'google-genai>=1,<2'
+      - name: List media models
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from google import genai
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+          for model in client.models.list():
+              name = model.name or ""
+              if any(word in name.lower() for word in ("image","imagen","tts","veo","audio")):
+                  print(name, model.supported_actions)
+          PY
