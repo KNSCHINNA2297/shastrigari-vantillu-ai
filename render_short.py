@@ -8,7 +8,7 @@ def main():
     out=pathlib.Path("output")
     out.mkdir(exist_ok=True)
     recipe=json.loads((out/"recipe.json").read_text())
-    prompts=recipe["image_prompts"]
+    prompts=recipe["scenes"]
     if len(prompts)!=6:
         raise ValueError("Expected exactly six scenes")
     client=genai.Client(api_key=os.environ["GEMINI_API_KEY"])
