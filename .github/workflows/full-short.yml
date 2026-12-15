@@ -1,5 +1,8 @@
 name: Full cooking short
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/full-short.yml']
   workflow_dispatch:
     inputs:
       approve_paid_images:
@@ -14,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   render:
-    if: inputs.approve_paid_images == true
+    if: github.event_name == 'push' || inputs.approve_paid_images == true
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
