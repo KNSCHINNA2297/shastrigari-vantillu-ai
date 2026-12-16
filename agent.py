@@ -14,7 +14,7 @@ def main():
     from google.genai import errors
     for attempt in range(4):
         try:
-            result = client.models.generate_content(model=os.environ.get("TEXT_MODEL","gemini-3.5-flash-lite"), contents=prompt, config=types.GenerateContentConfig(response_mime_type="application/json"))
+            result = client.models.generate_content(model=os.environ.get("TEXT_MODEL","gemini-3.5-flash-lite"), contents=prompt, config=types.GenerateContentConfig(response_mime_type="application/json", response_schema={"type":"OBJECT","properties":{"title":{"type":"STRING"},"description":{"type":"STRING"},"narration":{"type":"STRING"},"scenes":{"type":"ARRAY","items":{"type":"STRING"},"minItems":6,"maxItems":6}},"required":["title","description","narration","scenes"]}))
             break
         except errors.APIError as exc:
             if exc.code not in (500, 502, 503, 504) or attempt == 3:
@@ -23,7 +23,10 @@ def main():
             print(f"Temporary AI service error; retrying in {delay}s")
             time.sleep(delay)
     recipe = json.loads(result.text)
-    assert len(recipe["scenes"]) == 6
+    if isinstance(recipe, list) and len(recipe) == 1:
+        recipe = recipe[0]
+    if not isinstance(recipe, dict) or not all(isinstance(recipe.get(k),str) and recipe[k].strip() for k in ("title","description","narration")) or not isinstance(recipe.get("scenes"),list) or len(recipe["scenes"]) != 6 or not all(isinstance(s,str) and s.strip() for s in recipe["scenes"]):
+        raise ValueError("Invalid recipe schema; stopping before paid media")
     (out/"recipe.json").write_text(json.dumps(recipe,ensure_ascii=False),encoding="utf-8")
     if os.environ.get("ENABLE_MEDIA") != "true":
         print("Recipe draft only; media disabled."); return
