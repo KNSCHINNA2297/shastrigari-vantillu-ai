@@ -13,7 +13,7 @@ def main():
         raise ValueError("Expected exactly six scenes")
     client=genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     from datetime import datetime, timezone, timedelta
-    voice="Charon" if datetime.now(timezone(timedelta(hours=5,minutes=30))).toordinal()%2 else "Kore"
+    voice=os.getenv("RECIPE_VOICE") or ("Charon" if datetime.now(timezone(timedelta(hours=5,minutes=30))).toordinal()%2 else "Kore")
     narrate(client,recipe["narration"],voice,out/"voice.wav")
     duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(out/"voice.wav")]))
     if not 20<=duration<=60:
