@@ -7,7 +7,7 @@ def run(*args): subprocess.run(["ffmpeg","-y",*map(str,args)],check=True)
 def duration(f): return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(f)]))
 def main():
     client=genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    voice="Charon" if datetime.now(timezone(timedelta(hours=5,minutes=30))).toordinal()%2 else "Kore"
+    voice=os.getenv("RECIPE_VOICE") or ("Charon" if datetime.now(timezone(timedelta(hours=5,minutes=30))).toordinal()%2 else "Kore")
     font="/usr/share/fonts/truetype/noto/NotoSansTelugu-Regular.ttf"
     # Pango via ImageMagick provides Telugu shaping.
     def label(name, text, size):
