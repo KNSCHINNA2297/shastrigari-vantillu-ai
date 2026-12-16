@@ -28,7 +28,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python -m py_compile agent.py media.py render_short.py
-      - run: python agent.py
+      - name: Generate validated recipe
+        run: python agent.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ENABLE_MEDIA: 'false'
