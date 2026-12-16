@@ -1,0 +1,49 @@
+name: Five cooking shorts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/five-shorts.yml']
+permissions:
+  contents: read
+concurrency:
+  group: five-cooking-shorts
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {day: '2026-12-17', dish: 'Pesarattu (పెసరట్టు)', voice: Kore}
+          - {day: '2026-12-18', dish: 'Gutti Vankaya Kura (గుత్తి వంకాయ కూర)', voice: Charon}
+          - {day: '2026-12-19', dish: 'Pulihora (పులిహోర)', voice: Kore}
+          - {day: '2026-12-20', dish: 'Tomato Pappu (టమాటా పప్పు)', voice: Charon}
+          - {day: '2026-12-21', dish: 'Mirapakaya Bajji (మిరపకాయ బజ్జి)', voice: Kore}
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      RECIPE_DISH: ${{ matrix.dish }}
+      RECIPE_VOICE: ${{ matrix.voice }}
+      ENABLE_MEDIA: 'false'
+      ALLOW_PAID_IMAGES: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick fonts-noto-core
+      - run: python -m py_compile agent.py media.py render_short.py brand.py
+      - run: python agent.py
+      - run: python render_short.py
+      - run: python brand.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooking-short-${{ matrix.day }}
+          path: |
+            output/short.mp4
+            output/recipe.json
+          if-no-files-found: error
+          retention-days: 14
