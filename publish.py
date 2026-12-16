@@ -15,7 +15,7 @@ def main():
     video = root / "short.mp4"
     if not video.is_file():
         raise SystemExit("Missing reviewed video")
-    credentials = Credentials.from_authorized_user_info(json.loads(os.environ["YOUTUBE_TOKEN"]), ["https://www.googleapis.com/auth/youtube.upload"])
+    credentials = Credentials(token=None, refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"], token_uri="https://oauth2.googleapis.com/token", client_id=os.environ["YOUTUBE_CLIENT_ID"], client_secret=os.environ["YOUTUBE_CLIENT_SECRET"], scopes=["https://www.googleapis.com/auth/youtube.upload"])
     if not credentials.valid:
         credentials.refresh(Request())
     youtube = build("youtube", "v3", credentials=credentials, cache_discovery=False)
