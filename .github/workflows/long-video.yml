@@ -1,0 +1,34 @@
+name: Gutti Vankaya five minute video
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/long-video.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gutti-vankaya-long
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ALLOW_PAID_IMAGES: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick fonts-noto-core
+      - run: python -m py_compile long_video.py media.py
+      - run: python long_video.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gutti-vankaya-5min
+          path: |
+            output/gutti-vankaya-5min.mp4
+            output/recipe.json
+          retention-days: 14
+          if-no-files-found: error
