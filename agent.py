@@ -9,7 +9,7 @@ def main():
     today = datetime.datetime.now(ZoneInfo("Asia/Kolkata")).date()
     out = pathlib.Path("output"); out.mkdir(exist_ok=True)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    prompt = f"""Create an original Andhra vegetarian recipe short for {today}. No eggs, meat or fish. Return JSON with title, description, narration (natural Telugu, about 90 words), and scenes (exactly 6 English photorealistic vertical food image prompts, consistent ingredients and utensils). Include quantities and safe cooking instructions. No health claims."""
+    prompt = f"""Create an original Andhra vegetarian recipe short for {today}. Required dish: {os.environ.get('RECIPE_DISH', 'choose an Andhra vegetarian dish')}. First scene must show the finished dish; remaining scenes show ingredients and cooking in order. No eggs, meat or fish. Return JSON with title, description, narration (natural Telugu, about 90 words), and scenes (exactly 6 English photorealistic vertical food image prompts, consistent ingredients and utensils). Include quantities and safe cooking instructions. No health claims."""
     import time
     from google.genai import errors
     for attempt in range(4):
